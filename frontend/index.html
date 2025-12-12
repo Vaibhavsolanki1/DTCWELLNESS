@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Serenity Wellness</title>
+    
+    <!-- Fonts: Outfit (Calm, Round) and Noto Sans -->
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <!-- MediaPipe Pose Libraries for Body Detection -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#38bdf8",     /* Sky Blue 400 */
+                        "primary-soft": "#bae6fd", /* Sky Blue 200 */
+                        "background-light": "#f0f9ff", /* Sky 50 */
+                        "background-dark": "#0f172a",  /* Slate 900 */
+                        "surface-dark": "#1e293b",     /* Slate 800 */
+                        "surface-highlight": "#334155", /* Slate 700 */
+                    },
+                    fontFamily: {
+                        "display": ["Outfit", "sans-serif"],
+                        "body": ["Noto Sans", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "2xl": "2rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+
+    <style>
+        /* Custom scrollbar for webkit */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+        
+        /* ECG Animation */
+        .ecg-line {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: dash 5s linear infinite;
+        }
+        @keyframes dash {
+            to { stroke-dashoffset: 0; }
+        }
+        
+        /* Soft Pulse for camera active state */
+        .pulse-ring {
+            box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7);
+            animation: pulse-blue 2s infinite;
+        }
+        @keyframes pulse-blue {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-200 font-display h-screen overflow-hidden flex selection:bg-primary selection:text-white">
+
+    <!-- Sidebar -->
+    <aside class="w-64 flex-shrink-0 flex flex-col justify-between border-r border-slate-800 bg-background-light dark:bg-background-dark p-4 h-full">
+        <div class="flex flex-col gap-8">
+            <!-- Brand -->
+            <div class="flex items-center gap-3 px-2">
+                <div class="flex items-center justify-center size-10 rounded-full bg-gradient-to-br from-primary to-blue-600 shadow-lg shadow-primary/20 text-white">
+                    <span class="material-symbols-outlined text-2xl">spa</span>
+                </div>
+                <div class="flex flex-col">
+                    <h1 class="text-lg font-bold leading-none tracking-tight text-white">Serenity</h1>
+                    <p class="text-slate-400 text-xs font-medium mt-1">Wellness OS</p>
+                </div>
+            </div>
+
+            <!-- Nav Links -->
+            <nav class="flex flex-col gap-2">
+                <a class="flex items-center gap-3 px-4 py-3 rounded-xl bg-primary/10 border border-primary/20 text-primary group transition-all" href="#">
+                    <span class="material-symbols-outlined group-hover:scale-110 transition-transform">dashboard</span>
+                    <span class="text-sm font-semibold">Dashboard</span>
+                </a>
+                <a class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-dark/50 text-slate-400 hover:text-white transition-colors" href="#">
+                    <span class="material-symbols-outlined">self_improvement</span>
+                    <span class="text-sm font-medium">Sessions</span>
+                </a>
+                <a class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-dark/50 text-slate-400 hover:text-white transition-colors" href="#">
+                    <span class="material-symbols-outlined">monitor_heart</span>
+                    <span class="text-sm font-medium">Vitals</span>
+                </a>
+                <a class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-dark/50 text-slate-400 hover:text-white transition-colors" href="#">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span class="text-sm font-medium">Settings</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- User Profile -->
+        <div class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-dark/50 cursor-pointer border-t border-slate-800 pt-4 mt-auto transition-colors">
+            <div class="bg-gradient-to-br from-slate-600 to-slate-700 rounded-full h-9 w-9 flex items-center justify-center overflow-hidden border border-slate-600">
+                <img class="h-full w-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCztYflE3eDdKiGRW26ILVaWaKpwrJ-tH-EDgwGlCAx6j1cIYbWrIfjHoa6nhx9OAMIisMZo2VOthXSJ8V_tQJc8qccmJE6hBLgPqGLeVqR5dYD5AW200RC0lXQ11QIIgPIsC4Q4fsoF_9b0f9kkBvyGg6E3HXr35b4bpAWV-Ad8uF0CM1_CrzThWa5JDZMCeefjJsyXv2Mpf1wSk94mhM-QQ9BoMYB1IbY-ApKfkpKm-QqKCeY2OuOkiNt4xTxwP9Xt2sN2Kl2UqE" alt="Profile" />
+            </div>
+            <div class="flex flex-col">
+                <p class="text-sm font-semibold text-slate-200">Alex Morgan</p>
+                <p class="text-xs text-slate-500">Free Plan</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-full overflow-hidden relative bg-gradient-to-br from-background-dark via-[#0f172a] to-[#172554]">
+        
+        <!-- Header -->
+        <header class="flex-shrink-0 px-8 py-6 flex items-end justify-between border-b border-slate-800/50 bg-background-dark/80 backdrop-blur-md z-10">
+            <div class="flex flex-col gap-1">
+                <h2 class="text-3xl font-bold tracking-tight text-white">Good Morning, Alex</h2>
+                <p class="text-slate-400 text-sm font-medium flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-primary animate-pulse shadow-[0_0_10px_rgba(56,189,248,0.5)]"></span>
+                    Ready for your daily session
+                </p>
+            </div>
+            <div class="flex items-center gap-4">
+                <button class="p-2.5 rounded-full bg-surface-dark hover:bg-surface-highlight text-slate-300 transition-colors relative border border-slate-700">
+                    <span class="absolute top-2.5 right-3 w-2 h-2 bg-primary rounded-full ring-2 ring-surface-dark"></span>
+                    <span class="material-symbols-outlined text-[20px]">notifications</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Scrollable Dashboard Area -->
+        <div class="flex-1 overflow-y-auto p-8 scroll-smooth">
+            <div class="max-w-7xl mx-auto flex flex-col gap-6">
+                
+                <!-- Top Section: Camera & Assistant -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[550px]">
+                    
+                    <!-- Camera Feed / Body Detection -->
+                    <div class="lg:col-span-8 relative group rounded-3xl overflow-hidden border border-slate-700 bg-black shadow-2xl">
+                        
+                        <!-- Video Element (Hidden logic, but source for canvas) -->
+                        <video id="input_video" class="absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none" autoplay playsinline></video>
+                        
+                        <!-- Canvas for Drawing Pose -->
+                        <canvas id="output_canvas" class="absolute inset-0 w-full h-full object-cover"></canvas>
+                        
+                        <!-- Placeholder Image (Visible when camera is OFF) -->
+                        <div id="camera_placeholder" class="absolute inset-0 bg-cover bg-center transition-opacity duration-500" 
+                             style='background-image: url("https://images.unsplash.com/photo-1544367563-12123d8965bf?q=80&w=2070&auto=format&fit=crop");'>
+                            <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-[2px]"></div>
+                        </div>
+
+                        <!-- Start Button Overlay (Hidden when camera is ON) -->
+                        <div id="start_overlay" class="absolute inset-0 flex items-center justify-center z-30">
+                            <button onclick="startCamera()" class="group relative flex items-center gap-4 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 p-2 pr-8 rounded-full transition-all hover:scale-105 duration-300">
+                                <div class="bg-primary text-background-dark w-12 h-12 rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(56,189,248,0.4)]">
+                                    <span class="material-symbols-outlined text-2xl">play_arrow</span>
+                                </div>
+                                <div class="flex flex-col items-start">
+                                    <span class="text-white font-bold text-lg">Start Session</span>
+                                    <span class="text-slate-300 text-xs">Enable Body Tracking</span>
+                                </div>
+                            </button>
+                        </div>
+
+                        <!-- Active State Overlays (Hidden initially) -->
+                        <div id="active_overlays" class="absolute inset-0 pointer-events-none opacity-0 transition-opacity duration-500">
+                            <!-- Live Indicator -->
+                            <div class="absolute top-6 left-6 flex flex-col gap-2">
+                                <div class="bg-slate-900/70 backdrop-blur-md px-3 py-1.5 rounded-lg border border-primary/30 flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                                    <span class="text-xs font-mono text-primary font-bold uppercase tracking-wider">Live • Detection Active</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Posture Analysis Overlay -->
+                            <div class="absolute top-6 right-6">
+                                <div class="bg-slate-900/80 backdrop-blur-md px-4 py-3 rounded-xl border border-white/10 flex flex-col items-end shadow-xl">
+                                    <span class="text-xs text-slate-400 uppercase tracking-wider font-bold mb-1">Shoulder Alignment</span>
+                                    <div class="flex items-center gap-2">
+                                        <span id="posture_icon" class="material-symbols-outlined text-green-400">check_circle</span>
+                                        <span id="posture_text" class="text-white font-medium">Calibrating...</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Stop Button -->
+                            <div class="absolute bottom-6 right-6 pointer-events-auto">
+                                <button onclick="stopCamera()" class="bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 p-3 px-6 rounded-full font-bold flex items-center gap-2 transition backdrop-blur-md">
+                                    <span class="material-symbols-outlined">stop_circle</span>
+                                    End Session
+                                </button>
+                            </div>
+                        </div>
+                        
+                    </div>
+
+                    <!-- AI Contextual Assistant -->
+                    <div class="lg:col-span-4 flex flex-col bg-surface-dark/50 backdrop-blur-sm border border-slate-700/50 rounded-3xl overflow-hidden shadow-xl">
+                        <div class="p-5 border-b border-slate-700/50 flex justify-between items-center bg-white/5">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">psychology</span>
+                                <span class="font-bold text-sm tracking-wide text-white">Wellness Guide</span>
+                            </div>
+                            <span class="text-[10px] px-2 py-1 rounded-full bg-primary/20 text-primary border border-primary/20">Online</span>
+                        </div>
+                        
+                        <!-- Chat Log -->
+                        <div class="flex-1 p-5 overflow-y-auto flex flex-col gap-6">
+                            <!-- AI Message -->
+                            <div class="flex gap-4">
+                                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-primary to-blue-500 flex items-center justify-center shrink-0 shadow-lg shadow-blue-500/20">
+                                    <span class="material-symbols-outlined text-white text-xs">smart_toy</span>
+                                </div>
+                                <div class="flex flex-col gap-1 max-w-[85%]">
+                                    <div class="bg-surface-highlight p-3.5 rounded-2xl rounded-tl-none text-sm text-slate-200 shadow-sm">
+                                        Hello Alex. I've prepared a calming sequence for you today. Shall we focus on breathwork or posture correction first?
+                                    </div>
+                                    <span class="text-[10px] text-slate-500 ml-1">08:00 AM</span>
+                                </div>
+                            </div>
+
+                            <!-- User Message -->
+                            <div class="flex gap-4 flex-row-reverse">
+                                <div class="w-8 h-8 rounded-full bg-slate-600 flex items-center justify-center shrink-0 border border-slate-500">
+                                    <span class="text-xs font-bold text-white">AM</span>
+                                </div>
+                                <div class="flex flex-col gap-1 items-end max-w-[85%]">
+                                    <div class="bg-primary/10 p-3.5 rounded-2xl rounded-tr-none text-sm text-primary border border-primary/20 shadow-sm">
+                                        Let's start with posture. My neck feels stiff.
+                                    </div>
+                                    <span class="text-[10px] text-slate-500 mr-1">08:02 AM</span>
+                                </div>
+                            </div>
+                            
+                            <!-- AI Message -->
+                            <div class="flex gap-4">
+                                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-primary to-blue-500 flex items-center justify-center shrink-0 shadow-lg shadow-blue-500/20">
+                                    <span class="material-symbols-outlined text-white text-xs">smart_toy</span>
+                                </div>
+                                <div class="flex flex-col gap-1 max-w-[85%]">
+                                    <div class="bg-surface-highlight p-3.5 rounded-2xl rounded-tl-none text-sm text-slate-200 shadow-sm">
+                                        Understood. Please stand back so the camera can see your shoulders. I'll highlight tension points in blue.
+                                    </div>
+                                    <span class="text-[10px] text-slate-500 ml-1">Just now</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Input Area -->
+                        <div class="p-4 bg-black/20 border-t border-slate-700/50">
+                            <div class="relative flex items-center gap-2">
+                                <button class="p-2.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20 transition-colors">
+                                    <span class="material-symbols-outlined text-[20px]">mic</span>
+                                </button>
+                                <input class="w-full bg-surface-dark border border-slate-700 rounded-full px-4 py-2.5 text-sm text-white focus:ring-2 focus:ring-primary/50 focus:border-primary placeholder-slate-500 transition-all" placeholder="Type a message..." type="text"/>
+                                <button class="p-2 text-slate-400 hover:text-primary transition-colors absolute right-2">
+                                    <span class="material-symbols-outlined text-[20px]">send</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Section: Vitals Grid -->
+                <div>
+                    <h3 class="text-xl font-bold mb-5 flex items-center gap-2 text-white">
+                        <span class="material-symbols-outlined text-primary">vital_signs</span>
+                        Live Metrics
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- Heart Rate -->
+                        <div class="bg-surface-dark/40 backdrop-blur-sm rounded-2xl p-5 border border-slate-700/50 relative overflow-hidden group hover:border-primary/30 transition-all hover:-translate-y-1">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="flex items-center gap-3">
+                                    <span class="bg-rose-500/10 p-2 rounded-xl text-rose-500 border border-rose-500/20">
+                                        <span class="material-symbols-outlined text-xl">favorite</span>
+                                    </span>
+                                    <span class="text-sm font-medium text-slate-300">Heart Rate</span>
+                                </div>
+                            </div>
+                            <div class="flex items-baseline gap-2 mt-2">
+                                <span id="heart_rate_val" class="text-4xl font-bold text-white tabular-nums transition-all">72</span>
+                                <span class="text-sm text-slate-400">BPM</span>
+                            </div>
+                            <!-- Mini Graph -->
+                            <div class="h-10 w-full mt-4 opacity-70">
+                                <svg class="w-full h-full overflow-visible" preserveaspectratio="none">
+                                    <path class="vector-effect-non-scaling-stroke" d="M0,25 Q10,25 15,20 T30,25 T45,25 T50,10 T60,25 T100,25" fill="none" stroke="#f43f5e" stroke-width="2.5" stroke-linecap="round"></path>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- SpO2 -->
+                        <div class="bg-surface-dark/40 backdrop-blur-sm rounded-2xl p-5 border border-slate-700/50 relative overflow-hidden group hover:border-primary/30 transition-all hover:-translate-y-1">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="flex items-center gap-3">
+                                    <span class="bg-blue-500/10 p-2 rounded-xl text-blue-500 border border-blue-500/20">
+                                        <span class="material-symbols-outlined text-xl">water_drop</span>
+                                    </span>
+                                    <span class="text-sm font-medium text-slate-300">SpO2</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between mt-2">
+                                <div class="flex items-baseline gap-1">
+                                    <span id="spo2_val" class="text-4xl font-bold text-white tabular-nums transition-all">98</span>
+                                    <span class="text-sm text-slate-400">%</span>
+                                </div>
+                                <!-- Circular Indicator -->
+                                <div class="relative size-10">
+                                    <svg class="size-full -rotate-90" viewbox="0 0 36 36">
+                                        <path class="text-slate-700" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="4"></path>
+                                        <path class="text-blue-500" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="98, 100" stroke-width="4" stroke-linecap="round"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ECG Monitor (Wide) -->
+                        <div class="lg:col-span-2 bg-surface-dark/40 backdrop-blur-sm rounded-2xl p-5 border border-slate-700/50 relative overflow-hidden group hover:border-primary/30 transition-all hover:-translate-y-1">
+                            <div class="flex justify-between items-start mb-2">
+                                <div class="flex items-center gap-3">
+                                    <span class="bg-primary/10 p-2 rounded-xl text-primary border border-primary/20">
+                                        <span class="material-symbols-outlined text-xl">monitor_heart</span>
+                                    </span>
+                                    <span class="text-sm font-medium text-slate-300">ECG Live</span>
+                                </div>
+                                <div class="text-xs font-mono text-slate-500 bg-black/20 px-2 py-1 rounded">25mm/s</div>
+                            </div>
+                            
+                            <!-- SVG ECG Graph -->
+                            <div class="relative h-20 w-full rounded-lg overflow-hidden flex items-center mt-2">
+                                <!-- Grid Background -->
+                                <div class="absolute inset-0 opacity-20" style="background-image: linear-gradient(rgba(56,189,248,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(56,189,248,0.1) 1px, transparent 1px); background-size: 20px 20px;"></div>
+                                
+                                <svg class="w-full h-full relative z-10" preserveaspectratio="none">
+                                    <path class="ecg-line" d="M0,40 L10,40 L15,35 L20,45 L25,40 L35,40 L40,10 L45,60 L50,30 L55,40 L70,40 L75,35 L80,45 L85,40 L100,40 L110,40 L115,35 L120,45 L125,40 L135,40 L140,10 L145,60 L150,30 L155,40 L170,40 L175,35 L180,45 L185,40 L200,40 L210,40 L215,35 L220,45 L225,40 L235,40 L240,10 L245,60 L250,30 L255,40 L270,40 L275,35 L280,45 L285,40 L300,40 L310,40 L315,35 L320,45 L325,40 L335,40 L340,10 L345,60 L350,30 L355,40 L370,40 L375,35 L380,45 L385,40 L400,40 L410,40 L415,35 L420,45 L425,40 L435,40 L440,10 L445,60 L450,30 L455,40 L470,40 L475,35 L480,45 L485,40 L500,40 L510,40 L515,35 L520,45 L525,40 L535,40 L540,10 L545,60 L550,30 L555,40 L570,40 L575,35 L580,45 L585,40 L600,40 L610,40 L615,35 L620,45 L625,40 L635,40 L640,10 L645,60 L650,30 L655,40 L670,40 L675,35 L680,45 L685,40 L700,40" fill="none" stroke="#38bdf8" stroke-width="2"></path>
+                                </svg>
+                                <div class="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-surface-dark to-transparent z-20"></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Script for Camera and Body Detection -->
+    <script>
+        const videoElement = document.getElementById('input_video');
+        const canvasElement = document.getElementById('output_canvas');
+        const canvasCtx = canvasElement.getContext('2d');
+        const startOverlay = document.getElementById('start_overlay');
+        const activeOverlays = document.getElementById('active_overlays');
+        const placeholder = document.getElementById('camera_placeholder');
+        
+        // Posture UI Elements
+        const postureText = document.getElementById('posture_text');
+        const postureIcon = document.getElementById('posture_icon');
+        
+        let camera = null;
+        let isCameraRunning = false;
+        let vitalsInterval = null;
+
+        // 1. Setup the Pose Model (MediaPipe)
+        const pose = new Pose({locateFile: (file) => {
+            return `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`;
+        }});
+
+        pose.setOptions({
+            modelComplexity: 1,
+            smoothLandmarks: true,
+            enableSegmentation: false,
+            minDetectionConfidence: 0.5,
+            minTrackingConfidence: 0.5
+        });
+
+        pose.onResults(onResults);
+
+        // 2. Draw Results on Canvas & Analyze Posture
+        function onResults(results) {
+            if (!isCameraRunning) return;
+
+            // Resize canvas to match video
+            canvasElement.width = videoElement.videoWidth;
+            canvasElement.height = videoElement.videoHeight;
+
+            canvasCtx.save();
+            canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+            
+            // Draw the webcam feed
+            canvasCtx.drawImage(results.image, 0, 0, canvasElement.width, canvasElement.height);
+
+            // Draw the skeleton
+            if (results.poseLandmarks) {
+                // Connections (The Lines) - Using Sky Blue #38bdf8
+                drawConnectors(canvasCtx, results.poseLandmarks, POSE_CONNECTIONS,
+                                {color: '#38bdf8', lineWidth: 3});
+                
+                // Landmarks (The Dots) - Using White with Blue Border
+                drawLandmarks(canvasCtx, results.poseLandmarks,
+                                {color: '#ffffff', lineWidth: 1, radius: 4, fillColor: '#0ea5e9'});
+
+                // --- INTELLIGENT POSTURE ANALYSIS ---
+                analyzePosture(results.poseLandmarks);
+            }
+            canvasCtx.restore();
+        }
+
+        function analyzePosture(landmarks) {
+            // MediaPipe Landmarks: 11 = Left Shoulder, 12 = Right Shoulder
+            const leftShoulder = landmarks[11];
+            const rightShoulder = landmarks[12];
+            
+            // Calculate Vertical Difference (Tilt)
+            const shoulderTilt = Math.abs(leftShoulder.y - rightShoulder.y);
+            
+            // Simple Threshold logic (0.05 is roughly 5% of screen height)
+            if (shoulderTilt < 0.04) {
+                postureText.innerText = "Shoulders Aligned";
+                postureText.className = "text-green-400 font-bold";
+                postureIcon.innerText = "check_circle";
+                postureIcon.className = "material-symbols-outlined text-green-400";
+            } else {
+                postureText.innerText = "Tilt Detected";
+                postureText.className = "text-yellow-400 font-bold animate-pulse";
+                postureIcon.innerText = "warning";
+                postureIcon.className = "material-symbols-outlined text-yellow-400";
+            }
+        }
+
+        // 3. Start Camera Function
+        function startCamera() {
+            // UI Updates
+            startOverlay.classList.add('hidden');
+            placeholder.classList.add('opacity-0');
+            activeOverlays.classList.remove('opacity-0');
+            isCameraRunning = true;
+
+            // Start Vitals Simulation
+            startVitalsSimulation();
+
+            if (!camera) {
+                camera = new Camera(videoElement, {
+                    onFrame: async () => {
+                        if (isCameraRunning) {
+                            await pose.send({image: videoElement});
+                        }
+                    },
+                    width: 1280,
+                    height: 720
+                });
+            }
+            camera.start();
+        }
+
+        // 4. Stop Camera Function
+        function stopCamera() {
+            isCameraRunning = false;
+            // UI Updates
+            activeOverlays.classList.add('opacity-0');
+            placeholder.classList.remove('opacity-0');
+            startOverlay.classList.remove('hidden');
+            
+            // Stop Vitals
+            stopVitalsSimulation();
+
+            // Clear canvas
+            canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+        }
+
+        // 5. Vitals Simulation Logic
+        function startVitalsSimulation() {
+            const hrElement = document.getElementById('heart_rate_val');
+            const spo2Element = document.getElementById('spo2_val');
+            
+            let currentHR = 72;
+            let currentSpO2 = 98;
+
+            vitalsInterval = setInterval(() => {
+                // Randomize Heart Rate between 68 and 85
+                const change = Math.floor(Math.random() * 5) - 2; // -2 to +2 variation
+                currentHR += change;
+                if(currentHR < 68) currentHR = 68;
+                if(currentHR > 85) currentHR = 85;
+
+                // Randomize SpO2 between 97 and 99
+                if (Math.random() > 0.7) { // Change less frequently
+                    currentSpO2 = 97 + Math.floor(Math.random() * 3);
+                }
+
+                hrElement.innerText = currentHR;
+                spo2Element.innerText = currentSpO2;
+                
+            }, 2000); // Update every 2 seconds
+        }
+
+        function stopVitalsSimulation() {
+            if (vitalsInterval) {
+                clearInterval(vitalsInterval);
+                vitalsInterval = null;
+            }
+        }
+    </script>
+</body>
+</html>
