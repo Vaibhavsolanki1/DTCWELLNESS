@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>DTC WELLNESS - Analytics</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    
+    <!-- Chart.js for Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#38bdf8",     
+                        "primary-soft": "#bae6fd", 
+                        "background-light": "#f0f9ff", 
+                        "background-dark": "#0f172a",  
+                        "surface-dark": "#1e293b",     
+                        "surface-highlight": "#334155", 
+                    },
+                    fontFamily: {
+                        "display": ["Outfit", "sans-serif"],
+                        "body": ["Noto Sans", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-200 font-display h-screen overflow-hidden flex">
+
+    <!-- Sidebar (Consistent with other pages) -->
+    <aside class="w-64 flex-shrink-0 flex flex-col justify-between border-r border-slate-800 bg-background-dark p-4 h-full">
+        <div class="flex flex-col gap-8">
+            <!-- Brand -->
+            <div class="flex items-center gap-3 px-2">
+                <div class="flex items-center justify-center size-10 rounded-full bg-gradient-to-br from-primary to-blue-600 shadow-lg shadow-primary/20 text-white">
+                    <span class="material-symbols-outlined text-2xl">spa</span>
+                </div>
+                <div class="flex flex-col">
+                    <h1 class="text-lg font-bold leading-none tracking-tight text-white">DTC WELLNESS</h1>
+                    <p class="text-slate-400 text-xs font-medium mt-1">Wellness OS</p>
+                </div>
+            </div>
+
+            <!-- Nav Links -->
+            <nav class="flex flex-col gap-2">
+                <a class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-dark text-slate-400 hover:text-white transition-colors" href="index.html">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span class="text-sm font-medium">Dashboard</span>
+                </a>
+                <a class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-dark text-slate-400 hover:text-white transition-colors" href="yoga_session.html">
+                    <span class="material-symbols-outlined">self_improvement</span>
+                    <span class="text-sm font-medium">Sessions</span>
+                </a>
+                <a class="flex items-center gap-3 px-4 py-3 rounded-xl bg-primary/10 border border-primary/20 text-primary transition-all" href="#">
+                    <span class="material-symbols-outlined">monitor_heart</span>
+                    <span class="text-sm font-semibold">Vitals</span>
+                </a>
+                <a class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-dark text-slate-400 hover:text-white transition-colors" href="#">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span class="text-sm font-medium">Settings</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-dark cursor-pointer border-t border-slate-800 pt-4 mt-auto">
+            <div class="bg-gradient-to-br from-slate-600 to-slate-700 rounded-full h-9 w-9 flex items-center justify-center overflow-hidden border border-slate-600">
+                <img class="h-full w-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCztYflE3eDdKiGRW26ILVaWaKpwrJ-tH-EDgwGlCAx6j1cIYbWrIfjHoa6nhx9OAMIisMZo2VOthXSJ8V_tQJc8qccmJE6hBLgPqGLeVqR5dYD5AW200RC0lXQ11QIIgPIsC4Q4fsoF_9b0f9kkBvyGg6E3HXr35b4bpAWV-Ad8uF0CM1_CrzThWa5JDZMCeefjJsyXv2Mpf1wSk94mhM-QQ9BoMYB1IbY-ApKfkpKm-QqKCeY2OuOkiNt4xTxwP9Xt2sN2Kl2UqE" alt="Profile" />
+            </div>
+            <div class="flex flex-col">
+                <p class="text-sm font-semibold text-slate-200">Alex Morgan</p>
+                <p class="text-xs text-slate-500">Free Plan</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Scrollable Area -->
+    <main class="flex-1 flex flex-col h-full overflow-hidden bg-background-dark relative">
+        <div class="flex-1 overflow-y-auto p-8 scroll-smooth">
+            <div class="max-w-7xl mx-auto flex flex-col gap-8">
+                
+                <!-- Header -->
+                <div class="flex justify-between items-end">
+                    <div>
+                        <h2 class="text-3xl font-bold text-white mb-2">Health Analytics</h2>
+                        <p class="text-slate-400">Weekly breakdown of your biometrics and session performance.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="px-4 py-2 bg-surface-dark border border-slate-700 rounded-lg text-sm text-slate-300 hover:text-white transition-colors">Export Data</button>
+                        <button class="px-4 py-2 bg-primary/10 border border-primary/20 rounded-lg text-sm text-primary hover:bg-primary/20 transition-colors flex items-center gap-2">
+                            <span class="material-symbols-outlined text-sm">calendar_today</span> This Week
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-surface-dark border border-slate-700 p-6 rounded-2xl">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="p-2 bg-rose-500/10 text-rose-500 rounded-lg">
+                                <span class="material-symbols-outlined">favorite</span>
+                            </span>
+                            <span class="text-slate-400 text-sm font-medium">Avg Heart Rate</span>
+                        </div>
+                        <div class="flex items-end gap-3">
+                            <span class="text-4xl font-bold text-white">78</span>
+                            <span class="text-sm text-slate-500 mb-1">BPM</span>
+                            <span class="text-xs text-green-400 mb-1 bg-green-400/10 px-2 py-0.5 rounded ml-auto">↓ 2% vs last week</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-surface-dark border border-slate-700 p-6 rounded-2xl">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="p-2 bg-blue-500/10 text-blue-500 rounded-lg">
+                                <span class="material-symbols-outlined">water_drop</span>
+                            </span>
+                            <span class="text-slate-400 text-sm font-medium">Avg SpO2</span>
+                        </div>
+                        <div class="flex items-end gap-3">
+                            <span class="text-4xl font-bold text-white">98</span>
+                            <span class="text-sm text-slate-500 mb-1">%</span>
+                            <span class="text-xs text-slate-500 mb-1 bg-slate-700/50 px-2 py-0.5 rounded ml-auto">Stable</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-surface-dark border border-slate-700 p-6 rounded-2xl">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="p-2 bg-primary/10 text-primary rounded-lg">
+                                <span class="material-symbols-outlined">self_improvement</span>
+                            </span>
+                            <span class="text-slate-400 text-sm font-medium">Total Session Time</span>
+                        </div>
+                        <div class="flex items-end gap-3">
+                            <span class="text-4xl font-bold text-white">4.2</span>
+                            <span class="text-sm text-slate-500 mb-1">Hours</span>
+                            <span class="text-xs text-primary mb-1 bg-primary/10 px-2 py-0.5 rounded ml-auto">↑ 15% vs last week</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Main Chart: HR & Sessions -->
+                    <div class="lg:col-span-2 bg-surface-dark border border-slate-700 p-6 rounded-2xl">
+                        <h3 class="text-lg font-bold text-white mb-6">Heart Rate Trends</h3>
+                        <div class="relative h-64 w-full">
+                            <canvas id="hrChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Focus Distribution -->
+                    <div class="bg-surface-dark border border-slate-700 p-6 rounded-2xl">
+                        <h3 class="text-lg font-bold text-white mb-6">Focus Zones</h3>
+                        <div class="relative h-48 w-full flex justify-center">
+                            <canvas id="focusChart"></canvas>
+                        </div>
+                        <div class="mt-6 flex flex-col gap-3">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-slate-400 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-primary"></span> Flow State</span>
+                                <span class="text-white">65%</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-slate-400 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-blue-500"></span> Relaxed</span>
+                                <span class="text-white">25%</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-slate-400 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-slate-600"></span> Distracted</span>
+                                <span class="text-white">10%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Sessions List -->
+                <div class="bg-surface-dark border border-slate-700 rounded-2xl overflow-hidden">
+                    <div class="p-6 border-b border-slate-700 flex justify-between items-center">
+                        <h3 class="text-lg font-bold text-white">Recent Sessions</h3>
+                        <button class="text-primary text-sm font-medium hover:text-primary-soft">View All</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="text-xs text-slate-400 uppercase bg-slate-800/50">
+                                <tr>
+                                    <th class="px-6 py-3">Date</th>
+                                    <th class="px-6 py-3">Session Type</th>
+                                    <th class="px-6 py-3">Duration</th>
+                                    <th class="px-6 py-3">Avg HR</th>
+                                    <th class="px-6 py-3">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-700">
+                                <tr class="hover:bg-slate-800/30 transition-colors">
+                                    <td class="px-6 py-4 font-medium text-white">Today, 08:30 AM</td>
+                                    <td class="px-6 py-4">Morning Flow</td>
+                                    <td class="px-6 py-4">45 min</td>
+                                    <td class="px-6 py-4">72 bpm</td>
+                                    <td class="px-6 py-4"><span class="bg-green-500/10 text-green-400 px-2 py-1 rounded text-xs">Completed</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-800/30 transition-colors">
+                                    <td class="px-6 py-4 font-medium text-white">Yesterday, 06:15 PM</td>
+                                    <td class="px-6 py-4">Warrior II Training</td>
+                                    <td class="px-6 py-4">20 min</td>
+                                    <td class="px-6 py-4">85 bpm</td>
+                                    <td class="px-6 py-4"><span class="bg-green-500/10 text-green-400 px-2 py-1 rounded text-xs">Completed</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-800/30 transition-colors">
+                                    <td class="px-6 py-4 font-medium text-white">Oct 22, 07:00 AM</td>
+                                    <td class="px-6 py-4">Tree Pose Balance</td>
+                                    <td class="px-6 py-4">15 min</td>
+                                    <td class="px-6 py-4">68 bpm</td>
+                                    <td class="px-6 py-4"><span class="bg-yellow-500/10 text-yellow-400 px-2 py-1 rounded text-xs">Incomplete</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Chart Logic -->
+    <script>
+        // Setup Charts
+        document.addEventListener('DOMContentLoaded', function() {
+            // Heart Rate Line Chart
+            const ctxHr = document.getElementById('hrChart').getContext('2d');
+            
+            // Gradient for the line chart
+            let gradient = ctxHr.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, 'rgba(56, 189, 248, 0.5)'); // Primary color
+            gradient.addColorStop(1, 'rgba(56, 189, 248, 0)');
+
+            new Chart(ctxHr, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Heart Rate (Avg)',
+                        data: [72, 75, 71, 78, 82, 74, 76],
+                        borderColor: '#38bdf8',
+                        backgroundColor: gradient,
+                        tension: 0.4,
+                        fill: true,
+                        borderWidth: 2,
+                        pointBackgroundColor: '#0f172a',
+                        pointBorderColor: '#38bdf8',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8' }
+                        }
+                    }
+                }
+            });
+
+            // Focus Doughnut Chart
+            const ctxFocus = document.getElementById('focusChart').getContext('2d');
+            new Chart(ctxFocus, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Flow State', 'Relaxed', 'Distracted'],
+                    datasets: [{
+                        data: [65, 25, 10],
+                        backgroundColor: [
+                            '#38bdf8', // Primary
+                            '#3b82f6', // Blue 500
+                            '#475569'  // Slate 600
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    cutout: '75%'
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Serenity Wellness - Chat Interface</title>
+
+  <!-- Fonts: Outfit + Noto Sans + Material Symbols -->
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+  <!-- Theme Config (matches your original Serenity theme) -->
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#38bdf8",
+            "primary-soft": "#bae6fd",
+            "background-light": "#f0f9ff",
+            "background-dark": "#0f172a",
+            "surface-dark": "#1e293b",
+            "surface-highlight": "#334155",
+            "muted": "#94a3b8"
+          },
+          fontFamily: {
+            "display": ["Outfit", "sans-serif"],
+            "body": ["Noto Sans", "sans-serif"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"}
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+
+    /* typing-dot animation (for chat if you add it later) */
+    .typing-dot { animation: typing 1.4s infinite ease-in-out both; }
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+    @keyframes typing {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1); }
+    }
+
+    /* small helper for visually-hidden text (accessibility) */
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-200 font-display overflow-hidden h-screen flex flex-col">
+
+  <!-- Top Navigation / Header -->
+  <header class="shrink-0 flex items-end justify-between px-8 py-5 border-b border-slate-800/50 bg-background-dark/80 backdrop-blur-md z-20">
+    <div class="flex items-center gap-4">
+      <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center shadow-lg shadow-primary/20 text-white">
+        <span class="material-symbols-outlined text-2xl">spa</span>
+      </div>
+      <div class="flex flex-col">
+        <h1 id="greeting" class="text-2xl font-bold tracking-tight text-white">Good Morning, Alex</h1>
+        <p class="text-sm text-slate-400 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-primary animate-pulse shadow-[0_0_10px_rgba(56,189,248,0.5)]"></span>
+          Ready for your daily session
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <!-- Session timer (optional) -->
+      <div class="hidden md:flex items-center gap-2 bg-surface-dark/60 px-3 py-1.5 rounded-lg border border-surface-highlight text-slate-300">
+        <span class="material-symbols-outlined text-primary text-sm">timer</span>
+        <span class="text-sm font-mono">12:45</span>
+      </div>
+
+      <!-- Notifications -->
+      <button aria-label="Notifications" class="relative p-2.5 rounded-full bg-surface-dark hover:bg-surface-highlight text-slate-300 transition-colors border border-slate-700">
+        <span class="absolute top-2 right-3 w-2 h-2 bg-primary rounded-full ring-2 ring-surface-dark"></span>
+        <span class="material-symbols-outlined text-[20px]">notifications</span>
+      </button>
+
+      <!-- End session -->
+      <button aria-label="End session" class="p-2.5 rounded-full bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 flex items-center gap-2">
+        <span class="material-symbols-outlined">stop_circle</span>
+        <span class="text-sm font-medium">End</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <div class="flex flex-1 overflow-hidden relative">
+
+    <!-- Left Sidebar (Vitals & Camera) -->
+    <aside class="w-64 shrink-0 border-r border-slate-800 bg-background-light dark:bg-background-dark p-4 hidden md:flex flex-col gap-6">
+      <!-- Vision / Camera -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-semibold text-slate-300 uppercase">Vision Analysis</h3>
+          <div class="flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+            <span class="text-xs text-slate-400">Live</span>
+          </div>
+        </div>
+
+        <div class="relative w-full aspect-[4/3] bg-black rounded-xl overflow-hidden border border-slate-700">
+          <div class="absolute inset-0 bg-cover bg-center" style='background-image:url("https://images.unsplash.com/photo-1544367563-12123d8965bf?q=80&w=2070&auto=format&fit=crop"); filter:brightness(0.45)'></div>
+          <canvas id="side_canvas" class="absolute inset-0 w-full h-full"></canvas>
+
+          <!-- TF confidence -->
+          <div class="absolute bottom-3 left-3 bg-surface-dark/70 px-2 py-1 rounded text-[10px] font-mono text-primary border border-primary/20">
+            TF: 98% CONFIDENCE
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Vitals -->
+      <div class="flex-1 space-y-4 overflow-auto">
+        <h4 class="text-xs font-semibold text-slate-400 uppercase">Live Vitals</h4>
+
+        <!-- Heart Rate -->
+        <div class="rounded-xl p-4 bg-surface-dark/40 border border-slate-700/50 relative overflow-hidden">
+          <div class="absolute right-3 top-3 opacity-10">
+            <span class="material-symbols-outlined text-4xl">favorite</span>
+          </div>
+          <p class="text-sm text-slate-300">Heart Rate</p>
+          <div class="flex items-baseline gap-2 mt-2">
+            <span id="left_hr" class="text-3xl font-bold text-white tabular-nums">72</span>
+            <span class="text-sm text-slate-400">BPM</span>
+          </div>
+          <div class="h-8 w-full mt-3 opacity-70">
+            <svg class="w-full h-full overflow-visible" preserveAspectRatio="none">
+              <path d="M0,25 Q10,25 15,20 T30,25 T45,25 T50,10 T60,25 T100,25" fill="none" stroke="#f43f5e" stroke-width="2.5" stroke-linecap="round"></path>
+            </svg>
+          </div>
+        </div>
+
+        <!-- SpO2 -->
+        <div class="rounded-xl p-4 bg-surface-dark/40 border border-slate-700/50">
+          <div class="absolute right-3 top-3 opacity-10">
+            <span class="material-symbols-outlined text-4xl">water_drop</span>
+          </div>
+          <p class="text-sm text-slate-300">SpO2</p>
+          <div class="flex items-baseline gap-2 mt-2 justify-between">
+            <div class="flex items-baseline gap-1">
+              <span id="left_spo2" class="text-3xl font-bold text-white">98</span>
+              <span class="text-sm text-slate-400">%</span>
+            </div>
+            <div class="w-12 h-12 relative">
+              <svg viewBox="0 0 36 36" class="w-full h-full -rotate-90">
+                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831" fill="none" stroke="#0f172a" stroke-width="4"></path>
+                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831" fill="none" stroke="#38bdf8" stroke-dasharray="98, 100" stroke-width="4" stroke-linecap="round"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detected State -->
+        <div class="rounded-xl p-4 bg-gradient-to-br from-primary/10 to-transparent border border-primary/10">
+          <p class="text-sm text-slate-300">Detected State</p>
+          <div class="flex items-center gap-3 mt-2">
+            <span class="material-symbols-outlined text-primary">self_improvement</span>
+            <div>
+              <div class="text-white font-bold">Focused</div>
+              <div class="text-xs text-slate-400">Calibrated from posture analysis</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center: Chat Area -->
+    <main class="flex-1 flex flex-col relative bg-gradient-to-br from-background-dark via-[#0f172a] to-[#172554]">
+      <!-- Chat history -->
+      <div id="chat-container" class="flex-1 overflow-y-auto p-8 scroll-smooth space-y-6">
+        <div class="flex justify-center">
+          <span class="text-xs font-mono text-slate-400 uppercase tracking-widest">Session Started 12:32 PM</span>
+        </div>
+
+        <!-- Bot message -->
+        <div class="flex gap-3 items-end">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-primary to-blue-500 flex items-center justify-center shrink-0 shadow-lg">
+            <span class="material-symbols-outlined text-white text-sm">smart_toy</span>
+          </div>
+          <div class="max-w-[80%] md:max-w-[60%]">
+            <div class="bg-surface-highlight p-4 rounded-2xl rounded-tl-none text-sm text-slate-200 border border-white/5 shadow-sm">
+              Ready for your session. Based on your biometrics, your heart rate is steady at 72 BPM. How are you feeling today?
+            </div>
+            <div class="text-xs text-slate-400 mt-1">AI Assistant • 12:33 PM</div>
+          </div>
+        </div>
+
+        <!-- User message -->
+        <div class="flex gap-3 items-end justify-end">
+          <div class="max-w-[80%] md:max-w-[60%] flex flex-col items-end">
+            <div class="bg-primary text-background-dark p-4 rounded-2xl rounded-br-none shadow-[0_0_15px_rgba(56,189,248,0.12)]">
+              I'm feeling a bit tight in my shoulders, actually.
+            </div>
+            <div class="text-xs text-slate-400 mt-1">You • 12:34 PM</div>
+          </div>
+          <div class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-slate-200 text-sm">person</span>
+          </div>
+        </div>
+
+        <!-- Bot message with attachment -->
+        <div class="flex gap-3 items-end">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-primary to-blue-500 flex items-center justify-center shrink-0 shadow-lg">
+            <span class="material-symbols-outlined text-white text-sm">smart_toy</span>
+          </div>
+          <div class="max-w-[80%] md:max-w-[60%]">
+            <div class="bg-surface-highlight p-4 rounded-2xl rounded-tl-none text-sm text-slate-200 border border-white/5">
+              I see that in your posture analysis. Your left shoulder is slightly elevated. Let's try a shoulder-opening sequence to release that tension.
+            </div>
+
+            <div class="mt-3 flex gap-3 overflow-x-auto pb-2">
+              <button class="bg-surface-dark/40 hover:bg-surface-highlight border border-primary/20 rounded-lg p-3 flex items-center gap-3 transition-colors">
+                <div class="w-10 h-10 rounded bg-black/40 flex items-center justify-center">
+                  <span class="material-symbols-outlined text-white/70">play_circle</span>
+                </div>
+                <div class="text-left">
+                  <div class="text-sm font-bold text-white">Start Sequence</div>
+                  <div class="text-xs text-slate-400">5 min • Low Intensity</div>
+                </div>
+              </button>
+            </div>
+
+            <div class="text-xs text-slate-400 mt-2">AI Assistant • 12:35 PM</div>
+          </div>
+        </div>
+
+        <!-- spacer -->
+        <div class="h-28"></div>
+      </div>
+
+      <!-- Input area (fixed) -->
+      <div class="absolute bottom-0 left-0 w-full p-6 bg-gradient-to-t from-background-dark/90 via-transparent to-transparent">
+        <div class="max-w-4xl mx-auto flex flex-col items-center gap-4">
+          <!-- Waveform visual -->
+          <div class="flex items-center justify-center gap-1 h-8 w-full opacity-60">
+            <div class="w-1 bg-primary h-2 rounded-full animate-pulse"></div>
+            <div class="w-1 bg-primary h-4 rounded-full animate-pulse"></div>
+            <div class="w-1 bg-primary h-6 rounded-full animate-pulse"></div>
+            <div class="w-1 bg-primary h-3 rounded-full animate-pulse"></div>
+            <div class="w-1 bg-primary h-8 rounded-full animate-pulse"></div>
+          </div>
+
+          <div class="w-full flex items-center gap-4 relative">
+            <div class="flex-1 relative">
+              <input aria-label="Type a message" class="w-full h-14 pl-6 pr-14 rounded-full bg-surface-dark border border-slate-700 focus:border-primary focus:ring-1 focus:ring-primary text-white placeholder-slate-400 outline-none" placeholder="Type a message or speak..." type="text"/>
+              <button aria-label="Send message" class="absolute right-2 top-2 bottom-2 aspect-square rounded-full flex items-center justify-center hover:bg-white/10 text-slate-300 transition-colors">
+                <span class="material-symbols-outlined">send</span>
+              </button>
+            </div>
+
+            <button aria-label="Start voice" class="relative group shrink-0">
+              <div class="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 animate-pulse bg-gradient-to-br from-primary/20 to-transparent"></div>
+              <div class="relative w-14 h-14 bg-gradient-to-br from-primary to-blue-600 text-background-dark rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(56,189,248,0.18)] transition-transform transform group-hover:scale-105">
+                <span class="material-symbols-outlined text-2xl">mic</span>
+              </div>
+            </button>
+          </div>
+
+          <p class="text-xs text-slate-400">Press microphone to speak</p>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Small script: dynamic greeting -->
+  <script>
+    (function() {
+      try {
+        const greetingEl = document.getElementById('greeting');
+        const now = new Date();
+        const hour = now.getHours();
+        let prefix = 'Good Morning';
+        if (hour >= 12 && hour < 17) prefix = 'Good Afternoon';
+        else if (hour >= 17) prefix = 'Good Evening';
+        // personalize if you have user name stored
+        greetingEl.textContent = `${prefix}, Alex`;
+      } catch (e) { console.warn(e); }
+    })();
+  </script>
+</body>
+</html>

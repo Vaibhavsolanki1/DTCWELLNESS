@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>DTC WELLNESS - Settings</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#38bdf8",     /* Sky Blue 400 */
+                        "primary-soft": "#bae6fd", /* Sky Blue 200 */
+                        "background-light": "#f0f9ff", /* Sky 50 */
+                        "background-dark": "#0f172a",  /* Slate 900 */
+                        "surface-dark": "#1e293b",     /* Slate 800 */
+                        "surface-border": "#334155",   /* Slate 700 */
+                        "text-secondary": "#94a3b8"    /* Slate 400 */
+                    },
+                    fontFamily: {
+                        "display": ["Outfit", "sans-serif"],
+                        "body": ["Noto Sans", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+        
+        /* Audio visualizer animation */
+        @keyframes sound-bar {
+            0% { height: 20%; }
+            50% { height: 100%; }
+            100% { height: 20%; }
+        }
+        .visualizer-bar {
+            animation: sound-bar 0.5s ease-in-out infinite alternate;
+        }
+        .visualizer-bar:nth-child(odd) { animation-duration: 0.4s; }
+        .visualizer-bar:nth-child(2n) { animation-duration: 0.6s; }
+        .visualizer-bar:nth-child(3n) { animation-duration: 0.3s; }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white font-display overflow-x-hidden transition-colors duration-200">
+<div class="relative flex min-h-screen flex-col">
+    
+    <!-- Top Navigation (Consistent with other pages) -->
+    <header class="sticky top-0 z-50 flex items-center justify-between whitespace-nowrap border-b border-solid border-surface-border bg-background-dark/95 backdrop-blur-md px-6 py-3 lg:px-10">
+        <div class="flex items-center gap-4 text-white">
+            <div class="flex items-center justify-center rounded-full bg-gradient-to-br from-primary to-blue-600 shadow-lg shadow-primary/20 p-2 text-white">
+                <span class="material-symbols-outlined text-[24px]">spa</span>
+            </div>
+            <h2 class="text-white text-xl font-bold leading-tight tracking-tight">DTC WELLNESS</h2>
+        </div>
+        <div class="flex items-center gap-4 md:gap-8">
+            <div class="hidden md:flex items-center gap-2 rounded-full bg-surface-dark px-3 py-1.5 border border-surface-border">
+                <div class="h-2 w-2 rounded-full bg-primary animate-pulse"></div>
+                <span class="text-xs font-medium text-text-secondary">System Normal</span>
+            </div>
+            <div class="bg-center bg-no-repeat bg-cover rounded-full size-10 border-2 border-surface-border cursor-pointer" data-alt="User profile avatar" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCztYflE3eDdKiGRW26ILVaWaKpwrJ-tH-EDgwGlCAx6j1cIYbWrIfjHoa6nhx9OAMIisMZo2VOthXSJ8V_tQJc8qccmJE6hBLgPqGLeVqR5dYD5AW200RC0lXQ11QIIgPIsC4Q4fsoF_9b0f9kkBvyGg6E3HXr35b4bpAWV-Ad8uF0CM1_CrzThWa5JDZMCeefjJsyXv2Mpf1wSk94mhM-QQ9BoMYB1IbY-ApKfkpKm-QqKCeY2OuOkiNt4xTxwP9Xt2sN2Kl2UqE");'></div>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="flex flex-1 flex-col lg:flex-row max-w-[1440px] mx-auto w-full">
+        
+        <!-- Sidebar Navigation (Main App Nav) -->
+        <aside class="w-full lg:w-64 flex-shrink-0 border-b lg:border-b-0 lg:border-r border-surface-border bg-background-dark p-4 lg:p-6 lg:min-h-[calc(100vh-65px)]">
+            <div class="flex flex-col gap-8 sticky top-24">
+                <nav class="flex flex-col gap-2">
+                    <a class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-dark text-text-secondary hover:text-white transition-colors" href="index.html">
+                        <span class="material-symbols-outlined">dashboard</span>
+                        <span class="text-sm font-medium">Dashboard</span>
+                    </a>
+                    <a class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-dark text-text-secondary hover:text-white transition-colors" href="yoga_session.html">
+                        <span class="material-symbols-outlined">self_improvement</span>
+                        <span class="text-sm font-medium">Sessions</span>
+                    </a>
+                    <a class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-dark text-text-secondary hover:text-white transition-colors" href="vitals.html">
+                        <span class="material-symbols-outlined">monitor_heart</span>
+                        <span class="text-sm font-medium">Vitals</span>
+                    </a>
+                    <a class="flex items-center gap-3 px-4 py-3 rounded-xl bg-primary/10 border border-primary/20 text-primary transition-all" href="#">
+                        <span class="material-symbols-outlined">settings</span>
+                        <span class="text-sm font-semibold">Settings</span>
+                    </a>
+                </nav>
+
+                <div class="rounded-xl bg-surface-dark p-4 border border-surface-border">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="material-symbols-outlined text-primary">sensors</span>
+                        <h4 class="text-white text-sm font-bold">Sensor Status</h4>
+                    </div>
+                    <div class="flex justify-between items-end">
+                        <div>
+                            <p class="text-text-secondary text-xs">Signal Quality</p>
+                            <p class="text-white font-bold text-lg">Excellent</p>
+                        </div>
+                        <p class="text-primary font-mono text-xl font-bold">98%</p>
+                    </div>
+                    <div class="w-full bg-surface-border h-1.5 rounded-full mt-3 overflow-hidden">
+                        <div class="bg-primary h-full rounded-full w-[98%] shadow-[0_0_10px_rgba(56,189,248,0.5)]"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Sub-Navigation & Content -->
+        <main class="flex-1 p-4 lg:p-10 pb-20">
+            <div class="max-w-4xl mx-auto flex flex-col gap-8">
+                
+                <!-- Internal Settings Tabs -->
+                <div class="flex gap-4 border-b border-surface-border pb-1 overflow-x-auto">
+                    <button class="px-4 py-2 text-sm font-medium text-text-secondary hover:text-white">General</button>
+                    <button class="px-4 py-2 text-sm font-medium text-text-secondary hover:text-white">Profile</button>
+                    <button class="px-4 py-2 text-sm font-bold text-primary border-b-2 border-primary">Audio & Video</button>
+                    <button class="px-4 py-2 text-sm font-medium text-text-secondary hover:text-white">Sensors</button>
+                    <button class="px-4 py-2 text-sm font-medium text-text-secondary hover:text-white">AI Model</button>
+                </div>
+
+                <!-- Page Heading -->
+                <div class="flex flex-col gap-2">
+                    <h1 class="text-white tracking-tight text-3xl lg:text-4xl font-bold">A/V Configuration</h1>
+                    <p class="text-text-secondary text-base font-normal max-w-2xl">Configure your camera input, microphone levels, and TensorFlow AI detection preferences for your yoga sessions.</p>
+                </div>
+
+                <!-- Video Settings Section -->
+                <section class="flex flex-col gap-6">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-white text-xl font-bold">Video Input</h2>
+                        <span class="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold border border-primary/20">hardware detected</span>
+                    </div>
+                    
+                    <!-- Camera Preview Card -->
+                    <div class="bg-surface-dark border border-surface-border rounded-2xl overflow-hidden shadow-lg">
+                        <div class="relative w-full aspect-video bg-black group">
+                            <div class="absolute inset-0 bg-cover bg-center opacity-80" style='background-image: url("https://images.unsplash.com/photo-1544367563-12123d8965bf?q=80&w=2070&auto=format&fit=crop");'></div>
+                            
+                            <!-- AI Overlay UI -->
+                            <div class="absolute top-4 left-4 flex gap-2">
+                                <div class="px-3 py-1 bg-black/60 backdrop-blur-md rounded-lg border border-white/10 text-white text-xs font-mono flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span> REC
+                                </div>
+                                <div class="px-3 py-1 bg-primary/20 backdrop-blur-md rounded-lg border border-primary/30 text-primary text-xs font-mono font-bold flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-[14px]">psychology</span> AI ACTIVE
+                                </div>
+                            </div>
+                            
+                            <!-- Skeleton Overlay -->
+                            <div class="absolute inset-0 pointer-events-none opacity-60">
+                                <svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 100 100">
+                                    <rect fill="none" height="30" rx="2" stroke="#38bdf8" stroke-width="0.5" width="20" x="40" y="20"></rect>
+                                    <circle cx="50" cy="35" fill="#38bdf8" r="1"></circle>
+                                    <line stroke="#38bdf8" stroke-width="0.5" x1="40" y1="35" x2="30" y2="50"></line>
+                                    <line stroke="#38bdf8" stroke-width="0.5" x1="60" y1="35" x2="70" y2="50"></line>
+                                    <text fill="#38bdf8" font-family="monospace" font-size="3" x="40" y="15">Confidence: 98%</text>
+                                </svg>
+                            </div>
+                            
+                            <div class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/90 to-transparent">
+                                <p class="text-white font-medium text-sm">Input Preview</p>
+                            </div>
+                        </div>
+                        
+                        <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <label class="flex flex-col gap-2">
+                                <span class="text-text-secondary text-sm font-medium">Camera Source</span>
+                                <div class="relative">
+                                    <select class="w-full appearance-none rounded-xl bg-background-dark border border-surface-border text-white px-4 py-3 pr-10 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all">
+                                        <option>Logitech Brio 4K</option>
+                                        <option>Facetime HD Camera</option>
+                                        <option>OBS Virtual Camera</option>
+                                    </select>
+                                    <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none">expand_more</span>
+                                </div>
+                            </label>
+                            <label class="flex flex-col gap-2">
+                                <span class="text-text-secondary text-sm font-medium">Resolution</span>
+                                <div class="relative">
+                                    <select class="w-full appearance-none rounded-xl bg-background-dark border border-surface-border text-white px-4 py-3 pr-10 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all">
+                                        <option>1080p (60fps)</option>
+                                        <option>4K UHD (30fps)</option>
+                                        <option>720p (High Performance)</option>
+                                    </select>
+                                    <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none">expand_more</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Audio Settings Section -->
+                <section class="flex flex-col gap-6">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-white text-xl font-bold">Audio & Voice</h2>
+                    </div>
+                    <div class="bg-surface-dark border border-surface-border rounded-2xl p-6 shadow-lg flex flex-col gap-6">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
+                            <label class="flex flex-col gap-2 md:col-span-2">
+                                <span class="text-text-secondary text-sm font-medium">Microphone Input</span>
+                                <div class="relative">
+                                    <select class="w-full appearance-none rounded-xl bg-background-dark border border-surface-border text-white px-4 py-3 pr-10 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all">
+                                        <option>Blue Yeti X</option>
+                                        <option>Macbook Pro Microphone</option>
+                                        <option>System Default</option>
+                                    </select>
+                                    <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none">mic</span>
+                                </div>
+                            </label>
+                            
+                            <!-- Audio Visualizer -->
+                            <div class="flex flex-col gap-2 w-full">
+                                <div class="flex justify-between text-xs text-text-secondary mb-1">
+                                    <span>Input Level</span>
+                                    <span>-6dB</span>
+                                </div>
+                                <div class="h-12 bg-background-dark rounded-xl border border-surface-border flex items-center justify-center gap-[3px] px-3 overflow-hidden">
+                                    <div class="visualizer-bar w-1.5 bg-primary/40 rounded-full h-[30%]"></div>
+                                    <div class="visualizer-bar w-1.5 bg-primary/60 rounded-full h-[50%]"></div>
+                                    <div class="visualizer-bar w-1.5 bg-primary rounded-full h-[80%]"></div>
+                                    <div class="visualizer-bar w-1.5 bg-primary rounded-full h-[60%]"></div>
+                                    <div class="visualizer-bar w-1.5 bg-primary rounded-full h-[90%]"></div>
+                                    <div class="visualizer-bar w-1.5 bg-primary rounded-full h-[40%]"></div>
+                                    <div class="visualizer-bar w-1.5 bg-primary rounded-full h-[70%]"></div>
+                                    <div class="visualizer-bar w-1.5 bg-primary rounded-full h-[50%]"></div>
+                                    <div class="visualizer-bar w-1.5 bg-primary rounded-full h-[100%]"></div>
+                                    <div class="visualizer-bar w-1.5 bg-primary rounded-full h-[60%]"></div>
+                                    <div class="visualizer-bar w-1.5 bg-primary rounded-full h-[40%]"></div>
+                                    <div class="visualizer-bar w-1.5 bg-primary/60 rounded-full h-[30%]"></div>
+                                    <div class="visualizer-bar w-1.5 bg-primary/40 rounded-full h-[20%]"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center gap-4 pt-4 border-t border-surface-border/50">
+                            <label class="inline-flex items-center cursor-pointer">
+                                <input checked="" class="sr-only peer" type="checkbox" value=""/>
+                                <div class="relative w-11 h-6 bg-surface-border peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                                <span class="ms-3 text-sm font-medium text-white">Noise Suppression (AI)</span>
+                            </label>
+                            <span class="text-xs text-text-secondary ml-auto hidden sm:block">Reduces background noise for clearer voice commands.</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- AI & TensorFlow Settings -->
+                <section class="flex flex-col gap-6">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-white text-xl font-bold">TensorFlow Intelligence</h2>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Toggle Card 1 -->
+                        <div class="bg-surface-dark border border-surface-border rounded-2xl p-5 flex flex-col gap-4 hover:border-primary/50 transition-colors">
+                            <div class="flex justify-between items-start">
+                                <div class="p-2 rounded-lg bg-surface-border/50 text-white">
+                                    <span class="material-symbols-outlined">sentiment_satisfied</span>
+                                </div>
+                                <label class="inline-flex items-center cursor-pointer">
+                                    <input checked="" class="sr-only peer" type="checkbox" value=""/>
+                                    <div class="relative w-11 h-6 bg-surface-border peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                                </label>
+                            </div>
+                            <div>
+                                <h3 class="text-white font-bold text-base mb-1">Emotion Detection</h3>
+                                <p class="text-text-secondary text-sm">Analyze facial expressions during sessions to adjust yoga intensity.</p>
+                            </div>
+                        </div>
+                        <!-- Toggle Card 2 -->
+                        <div class="bg-surface-dark border border-surface-border rounded-2xl p-5 flex flex-col gap-4 hover:border-primary/50 transition-colors">
+                            <div class="flex justify-between items-start">
+                                <div class="p-2 rounded-lg bg-surface-border/50 text-white">
+                                    <span class="material-symbols-outlined">accessibility_new</span>
+                                </div>
+                                <label class="inline-flex items-center cursor-pointer">
+                                    <input checked="" class="sr-only peer" type="checkbox" value=""/>
+                                    <div class="relative w-11 h-6 bg-surface-border peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                                </label>
+                            </div>
+                            <div>
+                                <h3 class="text-white font-bold text-base mb-1">Pose Correction Overlay</h3>
+                                <p class="text-text-secondary text-sm">Show skeletal overlay and real-time posture corrections on video feed.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Action Bar -->
+                <div class="flex items-center justify-end gap-4 mt-8 pt-6 border-t border-surface-border">
+                    <button class="px-6 py-2.5 rounded-xl text-white font-medium hover:bg-surface-border transition-colors">Reset to Default</button>
+                    <button class="px-8 py-2.5 rounded-xl bg-primary hover:bg-primary-soft text-background-dark font-bold shadow-[0_0_15px_rgba(56,189,248,0.3)] transition-all transform hover:scale-105">Save Changes</button>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>
