@@ -28,8 +28,18 @@
                 text-shadow: 0 0 10px #0000ff, 0 0 20px #0000ff;
             }
             to {
-                
+                text-shadow: 0 0 20px #00ffff, 0 0 40px #00ffff
             }
+        }
+        @keyframes slideIn {
+        from {
+            transform: translateY(-50px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
         }
     </style>
 </head>
