@@ -10,6 +10,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
     <!-- Material Symbols -->
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <!-- MediaPipe Pose Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <script id="tailwind-config">
@@ -148,10 +154,17 @@
                     <!-- Camera Preview Card -->
                     <div class="bg-surface-dark border border-surface-border rounded-2xl overflow-hidden shadow-lg">
                         <div class="relative w-full aspect-video bg-black group">
-                            <div class="absolute inset-0 bg-cover bg-center opacity-80" style='background-image: url("https://images.unsplash.com/photo-1544367563-12123d8965bf?q=80&w=2070&auto=format&fit=crop");'></div>
+                            <!-- Real Video Element -->
+                            <video id="input_video" class="absolute inset-0 w-full h-full object-cover" autoplay playsinline></video>
                             
+                            <!-- Canvas for Skeleton -->
+                            <canvas id="output_canvas" class="absolute inset-0 w-full h-full object-cover"></canvas>
+                            
+                            <!-- Placeholder if cam is off -->
+                            <div id="camera_placeholder" class="absolute inset-0 bg-cover bg-center transition-opacity duration-500 opacity-0 pointer-events-none" style='background-image: url("https://images.unsplash.com/photo-1544367563-12123d8965bf?q=80&w=2070&auto=format&fit=crop");'></div>
+
                             <!-- AI Overlay UI -->
-                            <div class="absolute top-4 left-4 flex gap-2">
+                            <div class="absolute top-4 left-4 flex gap-2 z-10">
                                 <div class="px-3 py-1 bg-black/60 backdrop-blur-md rounded-lg border border-white/10 text-white text-xs font-mono flex items-center gap-2">
                                     <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span> REC
                                 </div>
@@ -160,19 +173,9 @@
                                 </div>
                             </div>
                             
-                            <!-- Skeleton Overlay -->
-                            <div class="absolute inset-0 pointer-events-none opacity-60">
-                                <svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 100 100">
-                                    <rect fill="none" height="30" rx="2" stroke="#38bdf8" stroke-width="0.5" width="20" x="40" y="20"></rect>
-                                    <circle cx="50" cy="35" fill="#38bdf8" r="1"></circle>
-                                    <line stroke="#38bdf8" stroke-width="0.5" x1="40" y1="35" x2="30" y2="50"></line>
-                                    <line stroke="#38bdf8" stroke-width="0.5" x1="60" y1="35" x2="70" y2="50"></line>
-                                    <text fill="#38bdf8" font-family="monospace" font-size="3" x="40" y="15">Confidence: 98%</text>
-                                </svg>
-                            </div>
-                            
-                            <div class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/90 to-transparent">
-                                <p class="text-white font-medium text-sm">Input Preview</p>
+                            <!-- Confidence Text -->
+                            <div class="absolute bottom-4 left-4 z-10">
+                                <p id="confidence_text" class="text-primary font-mono text-sm bg-black/50 px-2 py-1 rounded backdrop-blur">Confidence: --%</p>
                             </div>
                         </div>
                         
@@ -307,5 +310,86 @@
         </main>
     </div>
 </div>
+
+<!-- Script for Camera Logic -->
+<script>
+    const videoElement = document.getElementById('input_video');
+    const canvasElement = document.getElementById('output_canvas');
+    const canvasCtx = canvasElement.getContext('2d');
+    const confidenceText = document.getElementById('confidence_text');
+    let camera = null;
+
+    // 1. Setup Pose Model
+    const pose = new Pose({locateFile: (file) => {
+        return `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`;
+    }});
+
+    pose.setOptions({
+        modelComplexity: 1,
+        smoothLandmarks: true,
+        enableSegmentation: false,
+        minDetectionConfidence: 0.5,
+        minTrackingConfidence: 0.5
+    });
+
+    pose.onResults(onResults);
+
+    function onResults(results) {
+        // Adjust canvas
+        canvasElement.width = videoElement.videoWidth;
+        canvasElement.height = videoElement.videoHeight;
+
+        canvasCtx.save();
+        canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+        
+        // Draw video
+        canvasCtx.drawImage(results.image, 0, 0, canvasElement.width, canvasElement.height);
+
+        // Draw skeleton
+        if (results.poseLandmarks) {
+            drawConnectors(canvasCtx, results.poseLandmarks, POSE_CONNECTIONS,
+                            {color: '#38bdf8', lineWidth: 3});
+            
+            drawLandmarks(canvasCtx, results.poseLandmarks,
+                            {color: '#ffffff', lineWidth: 1, radius: 4, fillColor: '#0ea5e9'});
+                            
+            // Update fake confidence for UI effect
+            if(Math.random() > 0.8) {
+                const conf = 95 + Math.floor(Math.random() * 5);
+                confidenceText.innerText = `Confidence: ${conf}%`;
+            }
+        } else {
+            confidenceText.innerText = "Confidence: Searching...";
+        }
+        canvasCtx.restore();
+    }
+
+    // 2. Initialize Camera
+    // Note: Browsers require this to be run on a server (localhost or https)
+    function startCamera() {
+        if (!camera) {
+            camera = new Camera(videoElement, {
+                onFrame: async () => {
+                    await pose.send({image: videoElement});
+                },
+                width: 1280,
+                height: 720
+            });
+            camera.start()
+                .then(() => {
+                    console.log("Camera started successfully");
+                })
+                .catch(err => {
+                    console.error("Error starting camera:", err);
+                    alert("Could not access camera. Please ensure you are running on localhost/https and have granted permissions.");
+                });
+        }
+    }
+
+    // Auto-start for settings page preview
+    window.addEventListener('load', () => {
+        startCamera();
+    });
+</script>
 </body>
 </html>

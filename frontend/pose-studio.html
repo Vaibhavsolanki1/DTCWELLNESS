@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>DTC WELLNESS - Pose Studio</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
+    <!-- Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <!-- MediaPipe Pose Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#38bdf8",     
+                        "primary-soft": "#bae6fd", 
+                        "background-light": "#f0f9ff", 
+                        "background-dark": "#0f172a",  
+                        "surface-dark": "#1e293b",     
+                        "surface-border": "#334155",   
+                        "text-secondary": "#94a3b8"    
+                    },
+                    fontFamily: {
+                        "display": ["Outfit", "sans-serif"],
+                        "body": ["Noto Sans", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+        
+        .step-card {
+            animation: slideIn 0.3s ease-out forwards;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white font-display overflow-hidden h-screen flex flex-col">
+
+    <!-- Top Navigation -->
+    <header class="flex-shrink-0 flex items-center justify-between border-b border-surface-border bg-background-dark/95 backdrop-blur-md px-6 py-3 z-50">
+        <div class="flex items-center gap-4 text-white">
+            <div class="flex items-center justify-center rounded-full bg-gradient-to-br from-primary to-blue-600 shadow-lg shadow-primary/20 p-2 text-white">
+                <span class="material-symbols-outlined text-[24px]">spa</span>
+            </div>
+            <h2 class="text-white text-xl font-bold leading-tight tracking-tight">DTC WELLNESS <span class="text-text-secondary font-normal text-sm ml-2">/ Studio Creator</span></h2>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-dark border border-surface-border">
+                <span class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+                <span class="text-xs text-white font-medium">Recording Mode</span>
+            </div>
+            <div class="bg-center bg-no-repeat bg-cover rounded-full size-10 border-2 border-surface-border cursor-pointer" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCztYflE3eDdKiGRW26ILVaWaKpwrJ-tH-EDgwGlCAx6j1cIYbWrIfjHoa6nhx9OAMIisMZo2VOthXSJ8V_tQJc8qccmJE6hBLgPqGLeVqR5dYD5AW200RC0lXQ11QIIgPIsC4Q4fsoF_9b0f9kkBvyGg6E3HXr35b4bpAWV-Ad8uF0CM1_CrzThWa5JDZMCeefjJsyXv2Mpf1wSk94mhM-QQ9BoMYB1IbY-ApKfkpKm-QqKCeY2OuOkiNt4xTxwP9Xt2sN2Kl2UqE");'></div>
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 flex-shrink-0 border-r border-surface-border bg-background-dark p-4 flex flex-col gap-8 hidden lg:flex">
+            <nav class="flex flex-col gap-2">
+                <a class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-dark text-text-secondary hover:text-white transition-colors" href="index.html">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span class="text-sm font-medium">Dashboard</span>
+                </a>
+                <a class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-dark text-text-secondary hover:text-white transition-colors" href="yoga_session.html">
+                    <span class="material-symbols-outlined">self_improvement</span>
+                    <span class="text-sm font-medium">Sessions</span>
+                </a>
+                <a class="flex items-center gap-3 px-4 py-3 rounded-xl bg-primary/10 border border-primary/20 text-primary transition-all" href="#">
+                    <span class="material-symbols-outlined">design_services</span>
+                    <span class="text-sm font-semibold">Pose Studio</span>
+                </a>
+                <a class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-dark text-text-secondary hover:text-white transition-colors" href="settings.html">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span class="text-sm font-medium">Settings</span>
+                </a>
+            </nav>
+            
+            <div class="mt-auto bg-surface-dark p-4 rounded-xl border border-surface-border">
+                <h4 class="text-white text-sm font-bold mb-1">Creator Tip</h4>
+                <p class="text-xs text-text-secondary">Hold each pose for 3 seconds before capturing to ensure AI stability.</p>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="flex-1 flex flex-col lg:flex-row relative">
+            
+            <!-- Left Panel: Sequence Builder -->
+            <div class="w-full lg:w-[450px] bg-background-dark border-r border-surface-border flex flex-col z-10 shadow-xl">
+                <div class="p-6 border-b border-surface-border">
+                    <label class="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2 block">Routine Name</label>
+                    <input type="text" id="poseName" placeholder="e.g. Morning Back Relief" class="w-full bg-surface-dark border border-surface-border rounded-xl px-4 py-3 text-white placeholder-text-secondary focus:ring-1 focus:ring-primary focus:border-primary outline-none text-lg font-medium transition-all">
+                </div>
+
+                <!-- Steps List -->
+                <div id="stepsContainer" class="flex-1 overflow-y-auto p-4 flex flex-col gap-3">
+                    <!-- Empty State -->
+                    <div id="emptyState" class="flex flex-col items-center justify-center h-48 text-center p-4 border-2 border-dashed border-surface-border rounded-2xl">
+                        <span class="material-symbols-outlined text-4xl text-surface-border mb-2">add_a_photo</span>
+                        <p class="text-text-secondary text-sm">No steps recorded yet.<br>Get in position and click "Capture Step".</p>
+                    </div>
+                    <!-- Steps will be injected here via JS -->
+                </div>
+
+                <!-- Footer Actions -->
+                <div class="p-4 border-t border-surface-border bg-background-dark">
+                    <button onclick="saveRoutine()" class="w-full bg-primary hover:bg-primary-soft text-background-dark font-bold py-3 px-4 rounded-xl shadow-lg shadow-primary/20 transition-all flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined">save</span> Save Routine
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Panel: Camera Studio -->
+            <div class="flex-1 bg-black relative flex flex-col">
+                <!-- Camera Feed -->
+                <div class="flex-1 relative overflow-hidden group">
+                    <video id="input_video" class="absolute inset-0 w-full h-full object-cover transform scale-x-[-1]" autoplay playsinline></video>
+                    <canvas id="output_canvas" class="absolute inset-0 w-full h-full object-cover transform scale-x-[-1]"></canvas>
+                    
+                    <!-- Overlay Grid for Alignment -->
+                    <div class="absolute inset-0 pointer-events-none opacity-20" style="background-image: linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px); background-size: 100px 100px;"></div>
+
+                    <!-- Countdown Overlay -->
+                    <div id="countdown" class="absolute inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm z-50 hidden">
+                        <span class="text-9xl font-bold text-white animate-ping">3</span>
+                    </div>
+                </div>
+
+                <!-- Floating Controls -->
+                <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-4 bg-background-dark/80 backdrop-blur-md p-2 rounded-full border border-surface-border shadow-2xl">
+                    <button onclick="toggleCamera()" class="p-4 rounded-full bg-surface-dark hover:bg-surface-border text-white transition-colors border border-surface-border">
+                        <span class="material-symbols-outlined" id="camIcon">videocam_off</span>
+                    </button>
+                    
+                    <button onclick="captureStep()" class="p-6 rounded-full bg-white hover:bg-gray-200 text-black transition-all transform hover:scale-105 shadow-[0_0_30px_rgba(255,255,255,0.3)] group border-4 border-transparent hover:border-primary">
+                        <span class="material-symbols-outlined text-3xl group-hover:text-primary transition-colors">camera</span>
+                    </button>
+                    
+                    <button onclick="clearLastStep()" class="p-4 rounded-full bg-surface-dark hover:bg-surface-border text-red-400 transition-colors border border-surface-border">
+                        <span class="material-symbols-outlined">undo</span>
+                    </button>
+                </div>
+                
+                <!-- Status Pill -->
+                <div class="absolute top-6 left-6 bg-background-dark/80 backdrop-blur px-4 py-2 rounded-lg border border-surface-border flex items-center gap-3">
+                    <div class="flex flex-col">
+                        <span class="text-[10px] text-text-secondary uppercase tracking-widest font-bold">AI Status</span>
+                        <span class="text-sm font-medium text-white flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-gray-500" id="aiStatusDot"></span>
+                            <span id="aiStatusText">Initializing...</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Logic -->
+    <script>
+        // DOM Elements
+        const videoElement = document.getElementById('input_video');
+        const canvasElement = document.getElementById('output_canvas');
+        const canvasCtx = canvasElement.getContext('2d');
+        const stepsContainer = document.getElementById('stepsContainer');
+        const emptyState = document.getElementById('emptyState');
+        const countdownEl = document.getElementById('countdown');
+        const aiStatusDot = document.getElementById('aiStatusDot');
+        const aiStatusText = document.getElementById('aiStatusText');
+
+        let camera = null;
+        let isCameraRunning = false;
+        let steps = [];
+        let currentLandmarks = null;
+
+        // 1. Setup MediaPipe
+        const pose = new Pose({locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`});
+        pose.setOptions({
+            modelComplexity: 1,
+            smoothLandmarks: true,
+            minDetectionConfidence: 0.5,
+            minTrackingConfidence: 0.5
+        });
+
+        pose.onResults(onResults);
+
+        function onResults(results) {
+            // Update AI Status UI
+            if (results.poseLandmarks) {
+                currentLandmarks = results.poseLandmarks;
+                aiStatusDot.classList.remove('bg-gray-500');
+                aiStatusDot.classList.add('bg-primary');
+                aiStatusText.innerText = "Tracking Active";
+                aiStatusText.classList.add('text-primary');
+            } else {
+                currentLandmarks = null;
+                aiStatusDot.classList.remove('bg-primary');
+                aiStatusDot.classList.add('bg-yellow-500');
+                aiStatusText.innerText = "No Body Detected";
+                aiStatusText.classList.remove('text-primary');
+            }
+
+            // Draw
+            canvasElement.width = videoElement.videoWidth;
+            canvasElement.height = videoElement.videoHeight;
+            canvasCtx.save();
+            canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+            canvasCtx.drawImage(results.image, 0, 0, canvasElement.width, canvasElement.height);
+
+            if (results.poseLandmarks) {
+                drawConnectors(canvasCtx, results.poseLandmarks, POSE_CONNECTIONS, {color: '#38bdf8', lineWidth: 3});
+                drawLandmarks(canvasCtx, results.poseLandmarks, {color: '#ffffff', lineWidth: 1, radius: 4, fillColor: '#0ea5e9'});
+            }
+            canvasCtx.restore();
+        }
+
+        // 2. Camera Control
+        function toggleCamera() {
+            if (!isCameraRunning) {
+                if (!camera) {
+                    camera = new Camera(videoElement, {
+                        onFrame: async () => { await pose.send({image: videoElement}); },
+                        width: 1280, height: 720
+                    });
+                }
+                camera.start();
+                isCameraRunning = true;
+                document.getElementById('camIcon').innerText = "videocam";
+                document.getElementById('camIcon').parentElement.classList.add('text-primary');
+            } else {
+                // Ideally stop stream tracks here, for demo we just hide
+                // camera.stop(); // Not directly exposed in this wrapper utility easily without custom logic
+                // For this demo UI toggle mainly
+                alert("Camera stopping is simulated in this demo. Refresh to fully reset.");
+            }
+        }
+
+        // Auto-start camera on load for UX
+        window.addEventListener('load', toggleCamera);
+
+        // 3. Step Logic
+        function captureStep() {
+            if (!currentLandmarks) {
+                alert("Please stand in front of the camera so we can see you!");
+                return;
+            }
+
+            // Countdown Effect
+            countdownEl.classList.remove('hidden');
+            let count = 3;
+            countdownEl.innerHTML = `<span class="text-9xl font-bold text-white animate-ping">${count}</span>`;
+            
+            const timer = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    countdownEl.innerHTML = `<span class="text-9xl font-bold text-white animate-ping">${count}</span>`;
+                } else {
+                    clearInterval(timer);
+                    countdownEl.classList.add('hidden');
+                    addStepToUI();
+                }
+            }, 1000);
+        }
+
+        function addStepToUI() {
+            emptyState.style.display = 'none';
+            
+            const stepIndex = steps.length + 1;
+            
+            // In a real app, we would deep clone currentLandmarks here
+            steps.push({ id: Date.now(), landmarks: "saved_data" }); 
+
+            const div = document.createElement('div');
+            div.className = "step-card bg-surface-dark border border-surface-border rounded-xl p-4 flex flex-col gap-3 relative group";
+            div.innerHTML = `
+                <div class="flex justify-between items-start">
+                    <span class="bg-primary/20 text-primary text-xs font-bold px-2 py-1 rounded">STEP ${stepIndex}</span>
+                    <button onclick="this.closest('.step-card').remove()" class="text-text-secondary hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <span class="material-symbols-outlined text-sm">delete</span>
+                    </button>
+                </div>
+                <div class="w-full h-24 bg-black rounded-lg relative overflow-hidden">
+                    <div class="absolute inset-0 flex items-center justify-center text-text-secondary text-xs">
+                        <span class="material-symbols-outlined text-2xl mb-1">accessibility_new</span>
+                        (Pose Data Captured)
+                    </div>
+                </div>
+                <input type="text" placeholder="e.g. Raise left hand..." class="bg-background-dark border border-surface-border rounded-lg px-3 py-2 text-sm text-white placeholder-text-secondary focus:border-primary outline-none">
+            `;
+            
+            stepsContainer.appendChild(div);
+            stepsContainer.scrollTop = stepsContainer.scrollHeight;
+        }
+
+        function clearLastStep() {
+            if (stepsContainer.lastElementChild && stepsContainer.lastElementChild.id !== 'emptyState') {
+                stepsContainer.lastElementChild.remove();
+                steps.pop();
+                if (steps.length === 0) emptyState.style.display = 'flex';
+            }
+        }
+
+        function saveRoutine() {
+            const name = document.getElementById('poseName').value;
+            if (!name) {
+                alert("Please name your routine.");
+                return;
+            }
+            if (steps.length === 0) {
+                alert("Please record at least one step.");
+                return;
+            }
+            
+            // Simulation
+            const btn = document.querySelector('button[onclick="saveRoutine()"]');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<span class="material-symbols-outlined animate-spin">refresh</span> Saving...`;
+            
+            setTimeout(() => {
+                btn.innerHTML = `<span class="material-symbols-outlined">check_circle</span> Saved!`;
+                btn.classList.replace('bg-primary', 'bg-green-500');
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.classList.replace('bg-green-500', 'bg-primary');
+                    alert(`"${name}" has been saved to your personal library!`);
+                }, 2000);
+            }, 1500);
+        }
+
+    </script>
+</body>
+</html>
